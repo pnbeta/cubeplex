@@ -1,0 +1,26 @@
+name: push phase3 bundle
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_b64:
+        required: true
+        type: string
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: feat/2026-12-03-codemode-phase3
+      - name: Apply bundle
+        env:
+          BUNDLE_B64: ${{ inputs.bundle_b64 }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$BUNDLE_B64" | base64 -d > /tmp/phase3.bundle
+          git bundle verify /tmp/phase3.bundle
+          git fetch /tmp/phase3.bundle HEAD:refs/heads/feat/2026-12-03-codemode-phase3
+          git push origin refs/heads/feat/2026-12-03-codemode-phase3
